@@ -1,0 +1,35 @@
+name: Kontrola skryptów
+
+# Składnia obu skryptów i kontrakt z kanonem: prompt onboardingu to cały plik
+# onboarding-agenta.md z Lertigo/agents-standard (test start-kontrakt pilnuje go po tamtej stronie).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Składnia mac.sh
+        run: bash -n mac.sh
+      - name: Składnia win.ps1
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/win.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+      - name: Kontrakt z kanonem
+        run: |
+          for f in mac.sh win.ps1; do
+            grep -q 'repos/Lertigo/agents-standard/contents/onboarding-agenta.md' "$f" || { echo "$f: brak ścieżki kanonu"; exit 1; }
+            if grep -q 'claude-standard' "$f"; then echo "$f: stara nazwa repo"; exit 1; fi
+          done
