@@ -70,10 +70,13 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Krok "Start agenta"
-$b64 = (gh api repos/Lertigo/claude-standard/contents/onboarding-agenta.md --jq .content) -replace "`n",''
+# Promptem jest cały plik. Ścieżki pilnuje test test/start-kontrakt.test.mjs w agents-standard.
+$b64 = (gh api repos/Lertigo/agents-standard/contents/onboarding-agenta.md --jq .content) -replace "`n",''
 $md  = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64))
-# prompt = wszystko pod pierwszą linią "---"
-$prompt = ($md -split "(?m)^---$", 2)[1].Trim()
+$prompt = $md.Trim()
+if (-not $prompt) {
+  throw "Nie udało się pobrać onboarding-agenta.md z Lertigo/agents-standard. Zgłoś to Michałowi."
+}
 if ($env:LERTIGO_CODEX -eq '1') {
   $prompt += "`n`nDodatkowo: user chce też Codexa (binarka już zainstalowana) — wykonaj krok o Codexie bez pytania."
 }

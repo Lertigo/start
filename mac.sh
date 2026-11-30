@@ -65,7 +65,12 @@ if ! gh api orgs/Lertigo >/dev/null 2>&1; then
 fi
 
 krok "Start agenta"
-PROMPT="$(gh api repos/Lertigo/claude-standard/contents/onboarding-agenta.md --jq .content | base64 -d | sed -n '/^---$/,$p' | tail -n +2)"
+# Promptem jest cały plik. Ścieżki pilnuje test test/start-kontrakt.test.mjs w agents-standard.
+PROMPT="$(gh api repos/Lertigo/agents-standard/contents/onboarding-agenta.md --jq .content | base64 -d)"
+if [ -z "$PROMPT" ]; then
+  echo "Nie udało się pobrać onboarding-agenta.md z Lertigo/agents-standard. Zgłoś to Michałowi."
+  exit 1
+fi
 echo "Otwieram Claude Code. Przy pierwszym starcie zaloguj się w przeglądarce, dalej prowadzi agent."
 [ "$CODEX" = 1 ] && PROMPT="$PROMPT
 

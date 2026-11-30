@@ -7,7 +7,7 @@ końcu otwiera Claude Code z promptem onboardingu — dalej prowadzi agent (plug
 standardu, warstwa osobista, zasady pracy).
 
 To repo jest publiczne, bo uruchamiasz je ZANIM zalogujesz się do GitHuba.
-Nie ma tu nic firmowego: właściwa treść (kanon `claude-standard`, szablon
+Nie ma tu nic firmowego: właściwa treść (kanon `agents-standard`, szablon
 warstwy osobistej) jest prywatna i ściąga się dopiero po zalogowaniu.
 
 ## macOS
